@@ -129,3 +129,19 @@ Consequences: No extra dependency, about 40 readable lines, and behaviour we ful
 battle-tested than `pytest-socket` (for example it does not cover raw `_socket` use by C
 extensions). Integration tests that genuinely need the network, if ever added, must opt out
 explicitly and must not run in the default suite.
+
+## ADR-011: Run pyright (strict) alongside mypy
+Status: Accepted
+Date: 2026-12-09
+Context: VS Code's Pylance (pyright) flagged a test passing a `SimpleNamespace` where mangum's
+`LambdaContext` protocol was expected; mypy accepted it because typeshed types
+`SimpleNamespace.__getattribute__` as returning `Any`. The two checkers disagree in practice, and
+what the editor shows should match what CI enforces.
+Options: (a) mypy only, accept editor/CI drift; (b) replace mypy with pyright; (c) run both;
+(d) basedpyright instead of pyright.
+Decision: (c). `pyright[nodejs]` as a dev dependency (Node ships as a wheel, so no runtime download),
+`typeCheckingMode = "strict"` over `src` and `tests`, run locally, in pre-commit, and in CI through
+the reusable workflow's optional `run-pyright` input.
+Consequences: Editor and CI agree; pyright strict already caught an `Any` leak in the test network
+guard. Costs: a ~45 MB dev dependency, a few seconds per run, and occasional duplicate or conflicting
+reports between the two checkers. If they conflict persistently, drop mypy rather than add ignores.

@@ -1,11 +1,32 @@
 """Tests for the HTTP layer: the FastAPI app and its Lambda adapter."""
 
-from types import SimpleNamespace
+from dataclasses import dataclass
 from typing import Any
 
 from fastapi.testclient import TestClient
+from mangum.types import LambdaCognitoIdentity, LambdaMobileClientContext
 
 from urlchecker.api import app, handler
+
+
+@dataclass
+class FakeLambdaContext:
+    """Complete test double for the Lambda context, satisfying mangum's `LambdaContext` protocol."""
+
+    function_name: str = "urlchecker-test-api"
+    function_version: str = "$LATEST"
+    invoked_function_arn: str = (
+        "arn:aws:lambda:ap-southeast-1:123456789012:function:urlchecker-test-api"
+    )
+    memory_limit_in_mb: int = 512
+    aws_request_id: str = "test-request-id"
+    log_group_name: str = "/aws/lambda/urlchecker-test-api"
+    log_stream_name: str = "2026/12/09/[$LATEST]test"
+    identity: LambdaCognitoIdentity | None = None
+    client_context: LambdaMobileClientContext | None = None
+
+    def get_remaining_time_in_millis(self) -> int:
+        return 30_000
 
 
 def test_healthz_returns_ok() -> None:
@@ -51,9 +72,7 @@ def _rest_api_event(method: str, path: str) -> dict[str, Any]:
 
 
 def test_lambda_handler_serves_healthz_from_api_gateway_event() -> None:
-    lambda_context = SimpleNamespace(aws_request_id="test-request-id")
-
-    response = handler(_rest_api_event("GET", "/healthz"), lambda_context)
+    response = handler(_rest_api_event("GET", "/healthz"), FakeLambdaContext())
 
     assert response["statusCode"] == 200
     assert response["body"] == '{"status":"ok"}'

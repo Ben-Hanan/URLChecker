@@ -9,7 +9,7 @@ are allowed because the asyncio event loop on Windows builds its internal socket
 import ipaddress
 import socket
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -18,12 +18,16 @@ class NetworkAccessError(RuntimeError):
     """Raised when a test tries to use the real network."""
 
 
-def _is_loopback(address: Any) -> bool:
+def _is_loopback(address: object) -> bool:
     """True if a socket address tuple points at a loopback IP literal (never a hostname)."""
     if not isinstance(address, tuple) or not address:
         return False
+    # isinstance() leaves the element type unknown; state it, then narrow the host to str.
+    host = cast(tuple[object, ...], address)[0]
+    if not isinstance(host, str):
+        return False
     try:
-        return ipaddress.ip_address(address[0]).is_loopback
+        return ipaddress.ip_address(host).is_loopback
     except ValueError:
         return False
 

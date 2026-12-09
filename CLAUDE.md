@@ -97,6 +97,7 @@ uv run pytest tests/security                    # SSRF / security suite only
 uv run pytest --cov=urlchecker                  # coverage
 uv run ruff check . ; uv run ruff format .
 uv run mypy                                     # strict; checks src and tests
+uv run pyright                                  # strict; second checker, matches VS Code (ADR-011)
 uv run uvicorn urlchecker.api:app --reload      # run API locally
 uv run python scripts/evaluate.py               # offline precision/recall (from M1)
 cd infra/envs/test ; terraform fmt -check ; terraform validate ; terraform plan   # or infra/envs/prod
@@ -125,7 +126,8 @@ cd infra/envs/test ; terraform fmt -check ; terraform validate ; terraform plan 
 
 ## Code style
 
-- Python 3.12, type hints everywhere, `ruff` for lint and format, `mypy` for types.
+- Python 3.12, type hints everywhere, `ruff` for lint and format, `mypy` and `pyright` (both strict)
+  for types. Code must pass both; fix the cause rather than adding `type: ignore`.
 - Pydantic models for API input/output. FastAPI for the HTTP layer; `mangum` adapts it for Lambda.
 - Each risk signal is a small pure function with its own tests, registered in one place.
 - Prefer the standard library and small, well-known dependencies. Justify new dependencies.

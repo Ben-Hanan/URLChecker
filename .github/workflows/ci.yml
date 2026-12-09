@@ -22,6 +22,7 @@ jobs:
     with:
       coverage-package: urlchecker
       coverage-threshold: 80
+      run-pyright: true
 
   # GitHub rulesets cannot restrict a PR's source branch, so this check does:
   #   into main    -> only from develop
