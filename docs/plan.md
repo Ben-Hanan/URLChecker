@@ -16,7 +16,7 @@ of part-time work.
 
 **Done when:** `uv run pytest` passes locally, the GitHub Actions run of lint + tests is green, and
 the feature branch is merged into `develop` and `develop` into `main` through PRs with the required
-checks, and `main` is tagged `v0.1.0`.
+checks. (No tag: tagging starts with the first production release, see `docs/branching.md`.)
 
 ## M1 — Static signals and scoring (2–3 days)
 - `normalise.py`: parse, lower-case host, IDNA/punycode handling, strip query/fragment, reject

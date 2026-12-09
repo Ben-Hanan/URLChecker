@@ -65,7 +65,7 @@ lives entirely in application code. That is why the SSRF tests are mandatory.
 
 ## Branching (ADR-008, details in `docs/branching.md`)
 
-- `main` = production. It only receives PRs from `develop` (merge commit, never squash); releases are tagged `vX.Y.Z` on `main`.
+- `main` = production. It only receives PRs from `develop` (merge commit, never squash); production releases are tagged `vX.Y.Z` on `main` (none before the first deploy, expected in M3).
 - `develop` = integration branch; pushes deploy to `test`. It only receives PRs from `feature/*` (squash).
 - `feature/<short-name>` = all work, branched from an up-to-date `develop`, PR back into `develop`.
 - Never commit directly to `main` or `develop`. Before writing code, check the current branch; if it

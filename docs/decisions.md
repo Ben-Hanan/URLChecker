@@ -88,8 +88,8 @@ Options: (a) trunk-based / GitHub flow: short feature branches into `main`, `mai
 (b) a release branch per milestone (`release/M<n>`) as the working branch, merging into `main`;
 (c) `feature/*` → long-lived `develop` → `main` (simplified Git Flow, without release or hotfix branches).
 Decision: (c). `develop` deploys to `test`; `main` deploys to `production` after a manual
-environment approval; each release is a `develop` → `main` PR merged with a merge commit and
-tagged `vX.Y.Z` on `main`. A required `branch-policy` CI check enforces the allowed source branches,
+environment approval; each release is a `develop` → `main` PR merged with a merge commit and,
+once production deploys exist (M3), tagged `vX.Y.Z` on `main`. A required `branch-policy` CI check enforces the allowed source branches,
 because GitHub rulesets cannot. Details in `docs/branching.md`.
 Consequences: One stable test environment matches one integration branch, so there is no "only one
 release branch at a time" constraint as in (b). Releases are decoupled from milestones and are

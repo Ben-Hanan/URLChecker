@@ -29,10 +29,13 @@ Rules:
 2. Open PR `develop` → `main`. CI and `branch-policy` must pass. Merge with a merge commit.
 3. The push to `main` triggers the production deploy, which waits for Ben's approval (from M3).
 4. Tag the **merge commit on `main`** (that is the exact code in production), with an annotated
-   semantic-version tag whose message names the milestone(s) included:
+   semantic-version tag whose message names the milestone(s) included.
+   **Tagging starts with the first real release**, i.e. the first `develop` → `main` merge that
+   deploys to production (expected in M3). Earlier merges into `main` (M0–M2) are not tagged:
+   nothing is deployed, so there is no release to name.
    ```powershell
    git switch main ; git pull
-   git tag -a v0.1.0 -m "M0: scaffolding and CI skeleton"
+   git tag -a v0.1.0 -m "First production release: M0-M3"
    git push origin v0.1.0
    ```
    Optionally create a GitHub Release from the tag. Tags are protected (see ruleset 6 below).
