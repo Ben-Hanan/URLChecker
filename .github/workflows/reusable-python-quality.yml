@@ -1,0 +1,92 @@
+# Reusable workflow: lint, format check, type check and tests with a coverage gate for any
+# uv-managed Python project.
+#
+# Usage from another workflow:
+#   jobs:
+#     quality:
+#       uses: ./.github/workflows/reusable-python-quality.yml
+#       with:
+#         coverage-package: mypackage
+#         coverage-threshold: 80
+#
+# Security (T8): third-party actions are pinned to full commit SHAs; the job only reads the repo;
+# inputs reach shell commands through environment variables, never by direct interpolation.
+name: reusable-python-quality
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Directory containing pyproject.toml and uv.lock.
+        type: string
+        default: "."
+      python-version:
+        description: Python version; empty means use the project's .python-version file.
+        type: string
+        default: ""
+      uv-version:
+        description: uv version to install.
+        type: string
+        default: "0.10.8"
+      coverage-package:
+        description: Import name of the package to measure coverage for.
+        type: string
+        required: true
+      coverage-threshold:
+        description: Minimum total coverage percentage; the job fails below it.
+        type: number
+        default: 80
+      run-pyright:
+        description: Also type-check with pyright (the project must have it as a dev dependency).
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  python-quality:
+    name: python-quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          version: ${{ inputs.uv-version }}
+          python-version: ${{ inputs.python-version }}
+          enable-cache: true
+
+      - name: Install locked dependencies
+        run: uv sync --locked
+
+      - name: Lint (ruff)
+        run: uv run ruff check --output-format=github .
+
+      - name: Format check (ruff)
+        run: uv run ruff format --check .
+
+      - name: Type check (mypy)
+        run: uv run mypy
+
+      - name: Type check (pyright)
+        if: inputs.run-pyright
+        run: uv run pyright
+
+      - name: Tests with coverage gate
+        env:
+          COVERAGE_PACKAGE: ${{ inputs.coverage-package }}
+          COVERAGE_THRESHOLD: ${{ inputs.coverage-threshold }}
+        run: >-
+          uv run pytest
+          --cov="$COVERAGE_PACKAGE"
+          --cov-report=term-missing
+          --cov-fail-under="$COVERAGE_THRESHOLD"

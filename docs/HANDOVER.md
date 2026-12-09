@@ -1,14 +1,15 @@
 # Handover
 
-_Last updated: 2026-12-09 (pre-M0; decisions resolved, no code yet)._
+_Last updated: 2026-12-09 (M0 implemented on `feature/m0-scaffolding`, not yet committed)._
 
 ## Status
 
-- Repo contains `README.md`, `LICENSE` (MIT), `.gitignore`, `CLAUDE.md`, docs and `.claude/commands/`.
-- Design, threat model, plan and decisions are drafted. **No code yet.**
-- Custom commands installed in `.claude/commands/`: `/next-milestone`, `/threat-review`
-  (renamed from `security-review` to avoid clashing with the built-in command), `/wrap-up`.
-- Next milestone: **M0, scaffolding** (see `docs/plan.md`). The M0 plan is proposed and waiting for Ben's approval.
+- `develop` exists on GitHub (docs bootstrap commit `82622a0`). `main` still has only the initial commit.
+- **M0 code is written and passing locally** on `feature/m0-scaffolding` (staged, not committed):
+  uv project, FastAPI `/healthz` + Mangum handler, tests incl. network guard (ADR-010), ruff/mypy
+  strict, pre-commit, `reusable-python-quality.yml`, `ci.yml` with `branch-policy`.
+- Custom commands in `.claude/commands/`: `/next-milestone`, `/threat-review`, `/wrap-up`.
+- Known noise: Mangum emits a `DeprecationWarning` (`asyncio.get_event_loop`) in tests; upstream, harmless.
 
 ## Why this project exists
 
@@ -32,12 +33,13 @@ like Claude Code, plus AWS and CI/CD. See `CLAUDE.md`.
 
 ## Next steps
 
-1. Create `develop` from `main`, commit the current docs on it as a one-off bootstrap commit and push
-   (all work so far is uncommitted on `main`).
-2. Ben applies the GitHub settings in `docs/branching.md` (steps 1–7; required status checks after the first CI run).
-3. Ben approves (or amends) the M0 plan; implement M0 on `feature/m0-scaffolding`.
-4. At the end of M0, fill in the first entry of `docs/ai-usage.md`; PR into `develop`, then release
-   `develop` → `main` and tag `v0.1.0`.
+1. Ben reviews the M0 diff; commit and push `feature/m0-scaffolding`; open PR into `develop`.
+2. Ben applies the GitHub settings in `docs/branching.md` (steps 1–7) if not done yet.
+3. Confirm the first Actions run is green, then add required checks `quality / python-quality` and
+   `branch-policy` to both rulesets (step 8 / checklist).
+4. Merge into `develop` (squash); PR `develop` → `main` (merge commit); tag `v0.1.0` on `main`. M0 done.
+5. Ben fills in "Ben's review" for the pre-M0 and M0 rows in `docs/ai-usage.md`.
+6. Next: M1 (static signals). Resolve the open inconsistencies relevant to M1 first.
 
 ## Session log
 
@@ -47,3 +49,4 @@ like Claude Code, plus AWS and CI/CD. See `CLAUDE.md`.
 | 2026-12-09 | — | CLAUDE.md improved; commands moved to `.claude/commands/`; ADR-001 accepted (GitHub Actions), ADR-007 added (no custom domain); docs updated from GitLab to GitHub. | Approve M0 plan; implement M0. |
 | 2026-12-09 | — | Branching strategy and environments documented (`docs/branching.md`, ADR-008, ADR-009); plan, design and threat model updated. | Create `release/M0`; GitHub settings; implement M0. |
 | 2026-12-09 | — | Branching changed to `feature/*` → `develop` → `main` with tags (ADR-008 revised); `docs/branching.md` rewritten. | Create `develop`; GitHub settings; implement M0. |
+| 2026-12-09 | M0 | `develop` pushed. M0 implemented on `feature/m0-scaffolding`; all local checks green; ADR-010 added. | Commit, PR, first CI run, required checks, release `v0.1.0`. |

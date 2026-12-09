@@ -76,7 +76,9 @@ lives entirely in application code. That is why the SSRF tests are mandatory.
 1. **Plan before coding.** For each milestone, propose a short plan (files, tests, risks) and wait
    for Ben's approval before writing code.
 2. **Tests first or alongside.** Every signal and every security control needs unit tests.
-   Network calls are always mocked in unit tests; no test may reach the real internet.
+   Network calls are always mocked in unit tests; no test may reach the real internet. An autouse
+   fixture in `tests/conftest.py` enforces this (ADR-010): non-loopback connects and all DNS lookups
+   raise `NetworkAccessError`. Do not weaken it to make a test pass; mock the call instead.
 3. **Small commits** with clear messages. Do not commit or push unless Ben asks.
 4. **Record decisions.** If you choose between real alternatives, add an ADR to `docs/decisions.md`.
 5. **Record AI usage.** At the end of a milestone, append an entry to `docs/ai-usage.md`
@@ -86,16 +88,16 @@ lives entirely in application code. That is why the SSRF tests are mandatory.
 
 ## Commands
 
-These work once M0 has set up the project.
-
 ```powershell
 uv sync                                         # install deps
+uv run pre-commit install                       # once per clone: ruff, mypy, secret checks on commit
 uv run pytest                                   # all tests
 uv run pytest tests/path/test_x.py::test_name   # single test
 uv run pytest tests/security                    # SSRF / security suite only
 uv run pytest --cov=urlchecker                  # coverage
 uv run ruff check . ; uv run ruff format .
-uv run mypy src
+uv run mypy                                     # strict; checks src and tests
+uv run pyright                                  # strict; second checker, matches VS Code (ADR-011)
 uv run uvicorn urlchecker.api:app --reload      # run API locally
 uv run python scripts/evaluate.py               # offline precision/recall (from M1)
 cd infra/envs/test ; terraform fmt -check ; terraform validate ; terraform plan   # or infra/envs/prod
@@ -124,7 +126,8 @@ cd infra/envs/test ; terraform fmt -check ; terraform validate ; terraform plan 
 
 ## Code style
 
-- Python 3.12, type hints everywhere, `ruff` for lint and format, `mypy` for types.
+- Python 3.12, type hints everywhere, `ruff` for lint and format, `mypy` and `pyright` (both strict)
+  for types. Code must pass both; fix the cause rather than adding `type: ignore`.
 - Pydantic models for API input/output. FastAPI for the HTTP layer; `mangum` adapts it for Lambda.
 - Each risk signal is a small pure function with its own tests, registered in one place.
 - Prefer the standard library and small, well-known dependencies. Justify new dependencies.

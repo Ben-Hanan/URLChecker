@@ -1,0 +1,3 @@
+# Store and check out text files with LF so Windows and Linux CI produce identical files
+# (ruff format and the Lambda package both depend on it).
+* text=auto eol=lf
