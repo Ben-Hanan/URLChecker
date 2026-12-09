@@ -114,3 +114,18 @@ depends on IAM policy correctness rather than an account boundary, so a policy m
 affect prod; account-wide quotas (Lambda concurrency, CloudWatch free tier) are shared. Option (a) is
 the production-grade answer and is noted in the README. Option (c) was rejected because stages share
 one Lambda role and one state, which gives no IAM separation.
+
+## ADR-010: Enforce "no real network in unit tests" with an in-repo fixture
+Status: Accepted
+Date: 2026-12-09
+Context: CLAUDE.md requires that no unit test reaches the network. As a convention alone, one
+unmocked call in M2 (`safe_fetch`, RDAP) could silently hit real hosts, or pass only when online.
+Options: (a) convention and code review only; (b) the `pytest-socket` plugin; (c) a small autouse
+fixture in `tests/conftest.py` that patches `socket.connect`/`connect_ex` and the DNS functions.
+Decision: (c). Non-loopback connects and every DNS lookup raise `NetworkAccessError`. Loopback IP
+literals are allowed because asyncio on Windows builds its internal socket pair over 127.0.0.1.
+The guard has its own tests (`tests/test_network_guard.py`).
+Consequences: No extra dependency, about 40 readable lines, and behaviour we fully understand. Less
+battle-tested than `pytest-socket` (for example it does not cover raw `_socket` use by C
+extensions). Integration tests that genuinely need the network, if ever added, must opt out
+explicitly and must not run in the default suite.

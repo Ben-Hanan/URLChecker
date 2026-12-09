@@ -122,15 +122,15 @@ that only exists once `ci.yml` has run.
    - Enforcement: Active. Bypass list: empty. Target: default branch (`main`).
    - Rules: restrict deletions; block force pushes; require a pull request (required approvals: 0,
      because a solo author cannot approve their own PR; allowed merge method: **merge commit only**);
-     *(after first CI run)* require status checks `quality` and `branch-policy`.
+     *(after first CI run)* require status checks `quality / python-quality` and `branch-policy`.
    - Leave "require branches to be up to date" **off** for `main`: after each release `main` has a
      merge commit that `develop` lacks, so this setting would force a back-merge before every release.
      It adds nothing here because `develop` is the only source.
 5. **Ruleset: `protect-develop`**
    - Enforcement: Active. Bypass list: empty. Target: `develop`.
    - Rules: restrict deletions; block force pushes; require a pull request (approvals: 0; allowed
-     merge method: **squash only**); *(after first CI run)* require status checks `quality` and
-     `branch-policy`, and require branches to be up to date.
+     merge method: **squash only**); *(after first CI run)* require status checks
+     `quality / python-quality` and `branch-policy`, and require branches to be up to date.
 6. **Tag ruleset: `protect-release-tags`**
    - Target: tags matching `v*`. Rules: restrict updates, restrict deletions, block force pushes.
      Tags can be created but never moved or removed, so a version always means the same code.
